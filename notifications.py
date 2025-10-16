@@ -8,7 +8,7 @@ import requests
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
-from typing import Dict, Optional
+from typing import Optional
 import json
 import logging
 from datetime import datetime
@@ -18,8 +18,8 @@ logger = logging.getLogger(__name__)
 
 class NotificationManager:
     """Manages all notification channels for whale alerts"""
-    
-    def __init__(self, config: Dict):
+
+    def __init__(self, config: dict):
         self.config = config
         self.channels = []
         self._initialize_channels()
@@ -46,7 +46,7 @@ class NotificationManager:
             email_config = notifications['email']
             self.channels.append(EmailNotifier(email_config))
     
-    def send_alert(self, alert_data: Dict):
+    def send_alert(self, alert_data: dict):
         """Send alert through all enabled channels"""
         for channel in self.channels:
             try:
@@ -58,14 +58,14 @@ class NotificationManager:
 class ConsoleNotifier:
     """Print alerts to console"""
     
-    def send(self, alert_data: Dict):
+    def send(self, alert_data: dict):
         """Send console notification"""
         message = self._format_message(alert_data)
         print("\n" + "="*50)
         print(message)
         print("="*50 + "\n")
-    
-    def _format_message(self, alert_data: Dict) -> str:
+
+    def _format_message(self, alert_data: dict) -> str:
         """Format alert message"""
         return f"""🐋 WHALE ALERT 🐋
 Market: {alert_data.get('market_title', 'Unknown')}
@@ -85,7 +85,7 @@ class DiscordNotifier:
     def __init__(self, webhook_url: str):
         self.webhook_url = webhook_url
     
-    def send(self, alert_data: Dict):
+    def send(self, alert_data: dict):
         """Send Discord notification"""
         embed = self._create_embed(alert_data)
         
@@ -98,7 +98,7 @@ class DiscordNotifier:
         response = requests.post(self.webhook_url, json=payload)
         response.raise_for_status()
     
-    def _create_embed(self, alert_data: Dict) -> Dict:
+    def _create_embed(self, alert_data: dict) -> dict:
         """Create Discord embed"""
         side = alert_data.get('side', 'unknown').upper()
         color = 0x00ff00 if side == 'YES' else 0xff0000  # Green for YES, Red for NO
@@ -154,7 +154,7 @@ class TelegramNotifier:
         self.chat_id = chat_id
         self.api_url = f"https://api.telegram.org/bot{bot_token}"
     
-    def send(self, alert_data: Dict):
+    def send(self, alert_data: dict):
         """Send Telegram notification"""
         message = self._format_message(alert_data)
         
@@ -167,7 +167,7 @@ class TelegramNotifier:
         response = requests.post(f"{self.api_url}/sendMessage", json=payload)
         response.raise_for_status()
     
-    def _format_message(self, alert_data: Dict) -> str:
+    def _format_message(self, alert_data: dict) -> str:
         """Format Telegram message with Markdown"""
         side = alert_data.get('side', 'unknown').upper()
         side_emoji = "🟢" if side == 'YES' else "🔴"
@@ -190,14 +190,14 @@ class TelegramNotifier:
 class EmailNotifier:
     """Send alerts via email"""
     
-    def __init__(self, config: Dict):
+    def __init__(self, config: dict):
         self.smtp_server = config.get('smtp_server')
         self.smtp_port = config.get('smtp_port', 587)
         self.from_email = config.get('from_email')
         self.from_password = config.get('from_password')
         self.to_emails = config.get('to_emails', [])
     
-    def send(self, alert_data: Dict):
+    def send(self, alert_data: dict):
         """Send email notification"""
         if not self.to_emails:
             return
@@ -218,7 +218,7 @@ class EmailNotifier:
             server.login(self.from_email, self.from_password)
             server.send_message(msg)
     
-    def _create_html_content(self, alert_data: Dict) -> str:
+    def _create_html_content(self, alert_data: dict) -> str:
         """Create HTML email content"""
         side = alert_data.get('side', 'unknown').upper()
         side_color = '#00ff00' if side == 'YES' else '#ff0000'

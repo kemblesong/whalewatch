@@ -23,8 +23,19 @@ A sophisticated whale trade tracking system for Kalshi prediction markets that i
 
 ### 1. Install Requirements
 
+This project uses [uv](https://github.com/astral-sh/uv) for fast, reliable dependency management.
+
 ```bash
-pip install -r requirements.txt
+# Install uv if you haven't already
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Install dependencies
+uv sync
+```
+
+Alternatively, if you already have uv installed:
+```bash
+uv sync
 ```
 
 ### 2. Configure Credentials
@@ -90,7 +101,7 @@ Configure SMTP settings in `config.py`:
 ### Start the Whale Tracker
 
 ```bash
-python kalshi_whale_tracker.py
+uv run python kalshi_whale_tracker.py
 ```
 
 The tracker will:
@@ -114,7 +125,7 @@ MONITOR_MARKETS = [
 ### Generate Analytics Reports
 
 ```bash
-python whale_dashboard.py
+uv run python whale_dashboard.py
 ```
 
 This will:
@@ -226,6 +237,15 @@ Deep analysis of market liquidity:
 - Consider using `.env` file with python-dotenv
 - Implement API key rotation regularly
 - Use secure password storage (keyring library)
+
+## Why uv?
+
+This project uses [uv](https://github.com/astral-sh/uv) for dependency management because it:
+- **10-100x faster** than pip for installing packages
+- **Deterministic builds** with automatic lockfile generation (uv.lock)
+- **Better dependency resolution** with clear error messages
+- **Built-in virtual environment** management
+- **Compatible with pip** - can still read requirements.txt if needed
 
 ## Performance Optimization
 
