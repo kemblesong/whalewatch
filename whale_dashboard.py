@@ -8,7 +8,7 @@ import sqlite3
 import pandas as pd
 import json
 from datetime import datetime, timedelta
-from typing import Optional
+from typing import Any, Optional
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
@@ -19,7 +19,7 @@ class WhaleDashboard:
     def __init__(self, db_path: str = "kalshi_whales.db"):
         self.db_path = db_path
 
-    def get_whale_statistics(self, hours: int = 24) -> dict:
+    def get_whale_statistics(self, hours: int = 24) -> dict[str, Any]:
         """Get overall whale trading statistics"""
         conn = sqlite3.connect(self.db_path)
 

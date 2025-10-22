@@ -9,7 +9,7 @@ import json
 import time
 import sqlite3
 from datetime import datetime, timedelta
-from typing import Optional
+from typing import Any, Optional
 import logging
 from dataclasses import dataclass
 from collections import defaultdict
@@ -59,7 +59,7 @@ class KalshiAPI:
         else:
             raise Exception(f"Authentication failed: {response.status_code}")
     
-    def get_markets(self, limit: int = 100) -> list[dict]:
+    def get_markets(self, limit: int = 100) -> list[dict[str, Any]]:
         """Get list of active markets"""
         response = self.session.get(
             f"{self.BASE_URL}/markets",
@@ -69,7 +69,7 @@ class KalshiAPI:
             return response.json().get('markets', [])
         return []
     
-    def get_market_orderbook(self, ticker: str) -> dict:
+    def get_market_orderbook(self, ticker: str) -> dict[str, Any]:
         """Get current orderbook for a market"""
         response = self.session.get(
             f"{self.BASE_URL}/markets/{ticker}/orderbook"
@@ -78,7 +78,7 @@ class KalshiAPI:
             return response.json()
         return {}
     
-    def get_market_history(self, ticker: str, limit: int = 100) -> list[dict]:
+    def get_market_history(self, ticker: str, limit: int = 100) -> list[dict[str, Any]]:
         """Get recent trades for a market"""
         response = self.session.get(
             f"{self.BASE_URL}/markets/{ticker}/trades",
@@ -88,7 +88,7 @@ class KalshiAPI:
             return response.json().get('trades', [])
         return []
     
-    def get_market_details(self, ticker: str) -> dict:
+    def get_market_details(self, ticker: str) -> dict[str, Any]:
         """Get detailed information about a market"""
         response = self.session.get(
             f"{self.BASE_URL}/markets/{ticker}"
@@ -167,7 +167,7 @@ class WhaleTracker:
         
         return self.whale_thresholds['default']
     
-    def update_market_stats(self, market_ticker: str, trades: list[dict]):
+    def update_market_stats(self, market_ticker: str, trades: list[dict[str, Any]]):
         """Update market statistics for dynamic threshold calculation"""
         if not trades:
             return
@@ -187,7 +187,7 @@ class WhaleTracker:
         conn.commit()
         conn.close()
     
-    def calculate_price_impact(self, market_ticker: str, trade: dict) -> float:
+    def calculate_price_impact(self, market_ticker: str, trade: dict[str, Any]) -> float:
         """Calculate the price impact of a trade"""
         orderbook = self.api.get_market_orderbook(market_ticker)
         
@@ -211,7 +211,7 @@ class WhaleTracker:
         
         return impact
     
-    def identify_whale_trades(self, market_ticker: str, trades: list[dict]) -> list[WhaleAlert]:
+    def identify_whale_trades(self, market_ticker: str, trades: list[dict[str, Any]]) -> list[WhaleAlert]:
         """Identify whale trades from a list of trades"""
         whale_alerts = []
         threshold = self.calculate_whale_threshold(market_ticker)
@@ -333,7 +333,7 @@ Time: {alert.timestamp.strftime('%Y-%m-%d %H:%M:%S')}
         # - Email
         # - Push notifications
     
-    def get_recent_whales(self, hours: int = 24) -> list[dict]:
+    def get_recent_whales(self, hours: int = 24) -> list[dict[str, Any]]:
         """Get recent whale trades from database"""
         conn = sqlite3.connect(self.db_path)
         cursor = conn.cursor()
